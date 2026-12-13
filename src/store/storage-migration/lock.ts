@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { link, rm } from "node:fs/promises";
+import { link, open, rm, stat } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { z } from "zod";
 import { digest, durableWrite, readJson, syncDirectory } from "./fs";
@@ -34,6 +34,18 @@ async function release(path: string, holder: Holder): Promise<void> {
   await syncDirectory(dirname(path));
 }
 
+// Android may disallow hard links even inside the private application directory.
+async function publish(temporary: string, path: string, holder: Holder): Promise<void> {
+  if (process.env.FLECTEN_ANDROID !== "1") return link(temporary, path);
+  const handle = await open(path, "wx", 0o600);
+  try {
+    await handle.writeFile(JSON.stringify(holder));
+    await handle.sync();
+  } finally {
+    await handle.close();
+  }
+}
+
 async function acquire(path: string, temporary: string, holder: Holder, depth = 0): Promise<void> {
   if (depth > 16)
     throw new Error(
@@ -41,13 +53,19 @@ async function acquire(path: string, temporary: string, holder: Holder, depth = 
     );
   for (;;) {
     try {
-      await link(temporary, path);
+      await publish(temporary, path, holder);
       await syncDirectory(dirname(path));
       return;
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
     }
     const previous = await holderAt(path);
+    if (!previous && process.env.FLECTEN_ANDROID === "1") {
+      // Do not reclaim an exclusive lock whose creator may still be writing its token.
+      const file = await stat(path).catch(() => undefined);
+      if (!file) continue;
+      if (Date.now() - file.mtimeMs < 5000) throw new Error("Storage is starting. Retry shortly.");
+    }
     if (running(previous))
       throw new Error(
         `Storage migration is already running at ${path}. Close its other window and retry.`,
@@ -67,7 +85,7 @@ async function acquire(path: string, temporary: string, holder: Holder, depth = 
       await rm(path, { force: true });
       await syncDirectory(dirname(path));
       try {
-        await link(temporary, path);
+        await publish(temporary, path, holder);
         await syncDirectory(dirname(path));
         return;
       } catch (error) {

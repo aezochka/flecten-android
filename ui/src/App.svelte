@@ -84,7 +84,7 @@
     } catch (error) { toast.error(error instanceof Error ? error.message : String(error)); }
   }
 
-  let sidebarHidden = $state(false);
+  let sidebarHidden = $state(window.innerWidth <= 720);
   let sidePanel = $state<"twin" | "kanban" | "review" | null>(null);
   const twinOpen = $derived(sidePanel === "twin");
   const kanbanOpen = $derived(sidePanel === "kanban");
@@ -94,6 +94,7 @@
   let ideExplorerHidden = $state(false);
   let ideEntered = $state(false);
   function setMode(next: "agent" | "ide"): void {
+    if (window.innerWidth <= 720) sidebarHidden = true;
     sidePanel = null;
     mode = next;
     if (next === "ide") ideEntered = true;
@@ -138,6 +139,7 @@
   $effect(() => { if (run.migration.snapshot && !StorageMigration) void import("./components/StorageMigration.svelte").then((m) => (StorageMigration = m.default)); });
   $effect(() => { if (showOnboarding && !OnboardingModal) void import("./components/onboarding/OnboardingModal.svelte").then((m) => (OnboardingModal = m.default)); });
 
+  $effect(() => { if (sidePanel && viewportWidth <= 720) sidebarHidden = true; });
   function toggleSidebar(): void {
     if (mode === "ide") ideExplorerHidden = !ideExplorerHidden;
     else sidebarHidden = !sidebarHidden;
@@ -177,6 +179,7 @@
   }
 
   function newTask(): void {
+    if (window.innerWidth <= 720) sidebarHidden = true;
     sidePanel = null;
     workspace.select("thread");
     run.newTask();
@@ -214,6 +217,7 @@
   }
 
   function selectTask(id: string): void {
+    if (window.innerWidth <= 720) sidebarHidden = true;
     sidePanel = null;
     workspace.select("thread");
     void run.selectTask(id);
@@ -304,6 +308,7 @@
     sidebarHidden={mode === "ide" ? ideExplorerHidden : sidebarHidden}
     {mode} onModeChange={setMode}
     onToggleSidebar={toggleSidebar}
+    onOpenProject={() => void switchProject("pick")}
     onOpenSettings={() => settings.openPanel()}
   />
   <div class="body" class:sidebar-hidden={sidebarHidden || mode === "ide"}>

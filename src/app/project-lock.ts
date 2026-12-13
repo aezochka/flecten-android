@@ -158,7 +158,7 @@ async function create(path: string, self: LockHolder): Promise<boolean> {
   } catch (error) {
     const code = codeOf(error);
     if (code === "EEXIST") return false;
-    if (NO_HARDLINK.has(code)) {
+    if (NO_HARDLINK.has(code) || (code === "EACCES" && process.env.FLECTEN_ANDROID === "1")) {
       try {
         await writeFile(path, payload, { mode: 0o600, flag: "wx" });
         return true;

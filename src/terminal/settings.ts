@@ -108,6 +108,7 @@ export function fullTerminalEnvAllowlist(
 }
 
 export function defaultTerminalShell(platform: NodeJS.Platform = process.platform): string {
+  if (process.env.FLECTEN_ANDROID === "1") return "/system/bin/sh";
   return platform === "win32" ? "cmd.exe" : "/bin/bash";
 }
 

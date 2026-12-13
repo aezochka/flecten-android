@@ -1,3 +1,13 @@
+## Flecten Mobile · Android 10+
+
+Неофициальный порт [Flecten](https://github.com/AnnenkovLabs/flecten) для Android. Агент, редактор и локальный Git работают на телефоне. Для облачной модели понадобится API-ключ провайдера.
+
+**[Скачать APK для ARM64](https://github.com/aezochka/flecten-android/releases/download/android-0.2.6-2/Flecten-0.2.6-mobile2-arm64.apk)** · [Установка и сборка](android/README.md) · [Все файлы релиза](https://github.com/aezochka/flecten-android/releases/tag/android-0.2.6-2)
+
+Тестовая сборка 2. Полный запуск на физическом телефоне пока не проверен. Ниже приведено описание оригинальной настольной версии.
+
+---
+
 <div align="center">
 
 <picture>

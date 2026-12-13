@@ -202,7 +202,8 @@ async function main(): Promise<void> {
     broker?.broadcast(message);
   };
 
-  if (lock.path !== null) {
+  // Android has one Activity and one private stdio channel. No second window can attach.
+  if (lock.path !== null && process.env.FLECTEN_ANDROID !== "1") {
     broker = await startSidecarBroker({
       cwd,
       onAttach(client: BrokerClient) {

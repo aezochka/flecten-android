@@ -11,12 +11,13 @@
   interface Props {
     sidebarHidden: boolean;
     onToggleSidebar: () => void;
+    onOpenProject: () => void;
     onOpenSettings: () => void;
     mode: "agent" | "ide";
     onModeChange: (mode: "agent" | "ide") => void;
   }
 
-  let { sidebarHidden, onToggleSidebar, onOpenSettings, mode, onModeChange }: Props = $props();
+  let { sidebarHidden, onToggleSidebar, onOpenProject, onOpenSettings, mode, onModeChange }: Props = $props();
 
   const sidebarLabel = $derived(
     mode === "ide" ? (sidebarHidden ? t("Show files") : t("Hide files")) : (sidebarHidden ? t("Show projects panel") : t("Collapse projects panel")),
@@ -112,6 +113,9 @@
     {/if}
   </div>
   <WorkspaceMode {mode} onChange={onModeChange} />
+  {#if window.desktop?.mobile}
+    <button class="tb-btn" type="button" aria-label={t("Open project folder")} onclick={onOpenProject}><Icon name="folder" /></button>
+  {:else}
   <div class="tb-right">
     <button
       class="win-btn"
@@ -138,6 +142,7 @@
       <Icon name="x" />
     </button>
   </div>
+  {/if}
 </header>
 
 <style>

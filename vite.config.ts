@@ -8,7 +8,7 @@ export default defineConfig({
   build: {
     outDir: "dist",
     emptyOutDir: true,
-    target: "chrome130",
+    target: process.env.FLECTEN_ANDROID === "1" ? "chrome110" : "chrome130",
   },
   server: {
     port: 5173,

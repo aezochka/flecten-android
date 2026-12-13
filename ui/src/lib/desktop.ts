@@ -33,6 +33,7 @@ export interface LoadedImage {
 }
 
 export interface DesktopBridge {
+  mobile?: boolean;
   setLocale?: (locale: string) => void;
   setInterfaceScale?: (percentage: number) => void;
   control(action: "minimize" | "maximize" | "close"): void;
